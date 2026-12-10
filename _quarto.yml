@@ -3,20 +3,30 @@ project:
   output-dir: docs
 
 website:
-  title: "AindAH123.github.io"
+  title: "Aind Ahmad"
   navbar:
     left:
       - href: index.qmd
         text: Home
-      - about.qmd
+      - href: text-analysis.qmd
+        text: Text Analysis
+      - href: maps.qmd
+        text: Maps
+      - href: projects.qmd
+        text: Projects
+    right:
+      - icon: github
+        href: https://github.com/AindAH123
+        aria-label: GitHub
 
 format:
   html:
-    theme:
-      - cosmo
-      - brand
+    theme: flatly
     css: styles.css
     toc: true
+    code-fold: true
+    code-tools: true
 
-
-
+execute:
+  warning: false
+  message: false

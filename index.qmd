@@ -1,7 +1,42 @@
 ---
-title: "AindAH123.github.io"
+title: "Aind Ahmad"
+about:
+  template: trestles
+  image: portfolio.jpeg
+  links:
+    - icon: github
+      text: GitHub
+      href: https://github.com/AindAH123
+    - icon: envelope
+      text: Email
+      href: mailto:ahmad3@stolaf.edu
+toc: false
 ---
 
-This is a Quarto website.
+## About Me
 
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+I am a Statistics and Data Science student at St. Olaf College with experience in statistical modeling, software development, and sports analytics.
+
+I am particularly interested in solving real-world problems through data analysis, automation, and the development of practical analytical tools.
+
+## Education
+
+**St. Olaf College**
+
+B.A. in Statistics and Data Science
+
+## Portfolio
+
+Explore my academic and independent projects:
+
+- [Text Analysis](text-analysis.qmd)
+- [Maps](maps.qmd)
+- [Independent Projects](projects.qmd)
+
+## Technical Skills
+
+- R and Python
+- Statistical Modeling and Machine Learning
+- Data Visualization
+- Data Cleaning and Processing
+- Git and GitHub

@@ -1,0 +1,317 @@
+
+---
+title: "Projects"
+toc: true
+code-tools: false
+---
+
+## aindpackin: RStudio Productivity Package
+
+[GitHub Repository](https://github.com/AindAH123/aindpackin)
+
+### Motivation
+
+When I start working on projects, I usually search for code on GitHub, Stack Overflow, and other platforms. Oftentimes, when I come across code that I find useful, I usually save it in case I need it again. However, I end up forgetting where I saved them or my save files stack up and get really messy.
+
+This is what motivated me to develop aindpackin, an R package that allows users to build their own library of useful code, with total freedom in terms of organisation and easy access for reuse without having to leave RStudio.
+
+### Current features
+
+- Create, edit, and delete code snippets.
+- Create custom folders to organize saved code.
+- Search for code across different folders.
+- Add descriptions to saved snippets.
+- Preview and insert code directly into the RStudio editor.
+- Save highlighted code from the RStudio editor.
+- Export and import entire code libraries.
+- Access saved code across different RStudio sessions.
+
+::: {layout-ncol=2}
+
+![Creating a new code snippet.](images/snippet-create.png)
+
+![Searching and previewing previously saved code.](images/snippet-library.png)
+
+:::
+
+### Code discovery: In development
+
+After developing the snippet manager, I wanted to take the
+package a step further. Instead of only allowing users to
+search through their saved code, I wanted them to be able
+to find new code without having to leave RStudio.
+
+The new feature allows users to search for R and Python
+code across multiple sources:
+
+- Stack Overflow
+- GitHub
+- R package documentation (for R searches)
+
+One of the main things I am working on is how the search
+results are ranked. Instead of simply displaying everything
+found across these sources, the package takes several
+factors into consideration, such as the relevance of the
+code, community votes, available packages, and whether
+similar solutions were found across different sources.
+
+Users can also save the code they find directly into their
+own library along with a link to the original source, so
+they can go back to it whenever they need to.
+
+![Code discovery: In development.](images/code-discovery.png){width=85%}
+
+### Technical implementation
+
+I used Shiny and miniUI to develop the interface and
+rstudioapi to allow the package to interact with the
+RStudio editor. The saved code is stored locally using
+RDS files so that users can access their library whenever
+they open RStudio again.
+
+For the new search feature, I use APIs to obtain code
+from different sources before comparing and ranking
+the results.
+
+### Installation
+
+The package can currently be installed from GitHub:
+
+```r
+install.packages("remotes")
+remotes::install_github("AindAH123/aindpackin")
+```
+
+Once installed, users can open the snippet manager using:
+
+```r
+library(aindpackin)
+open_vault()
+```
+
+### Current status
+
+The core snippet manager has been implemented and is
+available on GitHub. The package has also been submitted
+to CRAN for publication. I am currently working on
+expanding the package's functionality and improving
+the quality and relevance of its code discovery results.
+
+
+
+---
+
+## IntercutAssistant: Football Video Automation
+
+**Status:** In development | Closed-source project
+
+**Areas of development:** Computer vision, machine learning,
+signal processing, spatial analysis, and software development.
+
+### Motivation
+
+While working with the St. Olaf College football team,
+one of the things I noticed was how time-consuming the
+process of intercutting game footage can be.
+
+Football games are recorded from two different camera
+angles, the sideline and the end zone. Each game produces
+hundreds of clips that need to be matched so coaches
+can watch each play from both angles.
+
+One of the biggest problems is that the number of clips
+from both cameras does not always match. Sometimes a
+camera misses a play or records something that the
+other camera does not.
+
+This is what motivated me to develop IntercutAssistant,
+a tool that aims to automate this process and reduce
+the amount of manual work required.
+
+### System overview
+
+The project consists of several different components,
+each addressing a different part of the intercutting
+process. These range from analyzing individual video
+recordings to matching clips and providing an interface
+for reviewing the results.
+
+![Overview of the IntercutAssistant system.](Images/intercut/intercut_system_overview.png)
+
+### Machine learning and cross-camera matching
+
+Throughout the development of this project, I experimented
+with different approaches to identify whether two clips
+recorded from different camera angles belong to the same
+football play.
+
+One of my main priorities was to evaluate the models on
+games that were not used during training. For this, I used
+leave-one-game-out validation, where the model is trained
+on several games and tested on a different one.
+
+![Matching results across different stages of development.](Images/intercut/intercut_development_progression.png)
+
+The results improved significantly throughout development.
+On a four-game benchmark, the initial recording-order
+baseline correctly matched only 36.4% of plays, while
+a later approach achieved 94.9%.
+
+On a larger six-game evaluation, the best visual pair
+model correctly matched 911 out of 1,026 plays,
+achieving an overall accuracy of 88.8%.
+
+![Matching accuracy on individual held-out games.](Images/intercut/intercut_heldout_accuracy_by_game.png)
+
+One interesting thing I noticed throughout development
+was that adding more training data or increasing the
+complexity of a model did not necessarily improve its
+performance. Some of the approaches I developed were
+eventually rejected because they performed worse on
+held-out games.
+
+### Stress testing
+
+Another thing I wanted to understand was how the system
+would perform when the recordings were incomplete.
+
+To test this, I deliberately removed clips and inserted
+additional non-play footage into a development dataset
+before evaluating the matching system again.
+
+![Performance under different levels of missing and additional footage.](Images/intercut/intercut_stress_test.png)
+
+The results showed that the system was considerably more
+resistant to additional footage than to missing clips.
+However, even when a large number of clips were removed,
+the accuracy decreased gradually rather than the entire
+alignment breaking.
+
+### Automatic snap detection
+
+I also developed a system that attempts to identify the
+moment a football play begins by analyzing changes in
+the video recordings.
+
+![Automatic snap detection coverage across different games.](Images/intercut/intercut_snap_detection_coverage.png)
+
+The system identified snap candidates in more than 92%
+of recordings across five tested games.
+
+These results measure how often the system finds a snap
+candidate, not whether the exact timing of every detected
+snap is correct.
+
+### Automatic field calibration
+
+One of the more challenging parts of this project was
+developing a system that could calibrate a football field
+from video recordings.
+
+Since the cameras are positioned in different locations
+and move throughout the recordings, the position of a
+player in the video does not directly tell us where that
+player is on the actual field.
+
+I worked on detecting field markings and using homography
+to convert image coordinates into actual field coordinates
+measured in yards.
+
+![Analysis of field markings and field dimensions.](Images/intercut/field_model_hash_row_profiles.png)
+
+One challenge I encountered was that football fields do
+not necessarily follow the same dimensional standards.
+I therefore investigated the field markings to determine
+which field model should be used.
+
+![Calibration errors measured against field landmarks not used during fitting.](Images/intercut/intercut_calibration_error.png)
+
+#### Calibration achievements
+
+| Evaluation | Result |
+|---|---:|
+| Mean end-zone calibration error | 0.32 yards |
+| Maximum error in the same test | 0.42 yards |
+| Initial supported field registrations | 10/20 |
+| Improved supported field registrations | 18/20 |
+| Difficult sideline calibration error before refinement | 1.74 yards |
+| Difficult sideline calibration error after refinement | 1.05 yards |
+
+By making use of information from multiple frames,
+I was able to increase the number of supported field
+registrations from 10 to 18 out of 20 tested clips.
+Four of the eight recovered registrations were
+independently confirmed.
+
+Field calibration is still experimental, particularly
+for difficult sideline recordings. New stadiums also
+require some manual initialization.
+
+### Player detection and tracking
+
+Another area I explored was detecting and tracking
+players throughout a football play.
+
+I experimented with object detection, multi-object
+tracking, image segmentation, and identifying which
+team a player belongs to based on their jersey colour.
+
+I also worked on identifying and tracking the quarterback
+from both camera angles and projecting the resulting
+trajectories onto the same football field.
+
+![Quarterback trajectories projected onto a common field coordinate system.](Images/intercut/cross_camera_qb_trajectories.png)
+
+![Experimental quarterback tracking using image segmentation.](Images/intercut/cross_camera_qb_trajectories_sam2.png)
+
+The main idea behind this was to make it possible to
+compare player movements regardless of the camera angle
+from which they were recorded.
+
+These results are still experimental. The tracking system
+sometimes follows the wrong player, and its overall
+accuracy has not yet been established.
+
+### Software development and processing efficiency
+
+Besides developing the analytical components of the
+project, I also worked on building an interactive review
+interface that allows users to inspect, confirm, and
+correct the proposed matches.
+
+| Evaluation | Result |
+|---|---:|
+| Recordings processed | 331 |
+| Clip comparisons | 27,370 |
+| Draft pairs generated | 153 |
+| Processing time | 5.7 minutes |
+| Review editor unit tests passed | 18/18 |
+
+The processing results come from a single full-game test.
+The draft matches in this test still require verification.
+
+### Current status and limitations
+
+Although the results so far have been promising, there
+are still several areas that require further development.
+
+Games recorded without usable audio remain particularly
+challenging. I am also working on improving field
+calibration, identifying clips that do not have a
+matching partner, and improving the reliability of
+the proposed matches.
+
+The system currently requires human review, and automated
+video export has not yet been implemented.
+
+Since I am developing this project for potential
+commercial use, its source code, detailed implementation,
+and original football recordings are not publicly
+available.
+
+### Acknowledgments
+
+Throughout the development of this project, I received
+significant assistance from my brother, who is a software
+engineer, particularly with software architecture,
+computer vision, and technical implementation. I also used AI tools to assist with debugging.

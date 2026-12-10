@@ -1,0 +1,313 @@
+
+---
+title: "America's Energy Landscape"
+subtitle: "Electricity generation across the United States in 2025"
+format:
+  html:
+    toc: true
+    code-fold: true
+    code-tools: true
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+This project explores how electricity generation differs across the United States. I focus on two characteristics: the percentage of electricity generated from renewable sources and the dominant electricity source in each state.
+
+The analysis includes the 48 contiguous states and uses 2025 electricity generation data from the [U.S. Energy Information Administration (EIA)](https://www.eia.gov/electricity/data/state/index.php).
+
+## Data preparation
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(maps)
+library(sf)
+library(viridis)
+library(leaflet)
+library(htmltools)
+
+energy <- read_excel(
+  "annual_generation_state.xlsx",
+  skip = 1
+) |>
+  rename(
+    year = YEAR,
+    state = STATE,
+    producer = `TYPE OF PRODUCER`,
+    source = `ENERGY SOURCE`,
+    generation = `GENERATION (Megawatthours)`
+  )
+
+renewable_sources <- c(
+  "Wind",
+  "Solar Thermal and Photovoltaic",
+  "Hydroelectric Conventional",
+  "Geothermal",
+  "Other Biomass",
+  "Wood and Wood Derived Fuels"
+)
+
+# Keep statewide generation totals for the contiguous states.
+energy_2025 <- energy |>
+  filter(
+    year == 2025,
+    producer == "Total Electric Power Industry",
+    state %in% state.abb,
+    !state %in% c("AK", "HI")
+  )
+
+# Calculate the renewable share of electricity generation.
+renewable_data <- energy_2025 |>
+  group_by(state) |>
+  summarise(
+    total_generation = sum(generation[source == "Total"]),
+    renewable_generation = sum(
+      generation[source %in% renewable_sources]
+    ),
+    renewable_percent = 100 * renewable_generation / total_generation
+  )
+
+# Identify the largest individual electricity source.
+dominant_data <- energy_2025 |>
+  filter(source != "Total") |>
+  group_by(state) |>
+  slice_max(generation, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  select(state, dominant_source = source)
+
+state_names <- tibble(
+  state = state.abb,
+  state_name = str_to_lower(state.name)
+)
+
+state_energy <- renewable_data |>
+  left_join(dominant_data, by = "state") |>
+  left_join(state_names, by = "state") |>
+  mutate(
+    dominant_source = str_replace(
+      dominant_source,
+      "Hydroelectric Conventional",
+      "Hydropower"
+    )
+  )
+```
+
+### Merging geographic data
+
+```{r}
+states_polygon <- as_tibble(map_data("state")) |>
+  select(region, group, order, lat, long)
+
+states_sf <- read_sf(
+  "https://rstudio.github.io/leaflet/json/us-states.geojson"
+) |>
+  select(name, geometry) |>
+  mutate(name = str_to_lower(name))
+
+energy_polygon <- states_polygon |>
+  left_join(state_energy, by = c("region" = "state_name")) |>
+  filter(region != "district of columbia")
+
+energy_sf <- states_sf |>
+  left_join(state_energy, by = c("name" = "state_name")) |>
+  filter(!name %in% c(
+    "alaska", "hawaii", "district of columbia", "puerto rico"
+  ))
+```
+
+```{r}
+#| include: false
+
+# Check state coverage and missing values after merging.
+nrow(energy_sf)
+sum(is.na(energy_sf$renewable_percent))
+sum(is.na(energy_polygon$renewable_percent))
+sum(is.na(energy_sf$dominant_source))
+```
+
+## 1. Renewable electricity generation
+
+### Static map
+
+```{r}
+energy_polygon |>
+  ggplot(aes(x = long, y = lat, group = group)) +
+  geom_polygon(
+    aes(fill = renewable_percent),
+    color = "white",
+    linewidth = 0.3
+  ) +
+  coord_map() +
+  theme_void() +
+  scale_fill_viridis(limits = c(0, 100)) +
+  labs(
+    title = "Renewable Electricity Generation by State",
+    subtitle = "Percentage of electricity generated from renewables, 2025",
+    fill = "Renewable (%)",
+    caption = "Source: U.S. Energy Information Administration (EIA)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+### Interpretation
+
+Renewable electricity generation varies considerably across states. Vermont generates almost all its electricity from renewable sources, while South Dakota, Washington, and Idaho also have relatively high renewable shares.
+
+Several states in the Southeast and Northeast generate much smaller proportions of electricity from renewables. These differences show that electricity generation is not distributed uniformly across the country.
+
+### Interactive map
+
+Hover over or click on a state to see its renewable electricity percentage.
+
+```{r}
+renewable_pal <- colorNumeric(
+  palette = "viridis",
+  domain = c(0, 100)
+)
+
+energy_sf <- energy_sf |>
+  mutate(
+    renewable_label = str_c(
+      str_to_title(name),
+      ": ",
+      round(renewable_percent, 1),
+      "% renewable electricity"
+    )
+  )
+
+renewable_labels <- lapply(
+  energy_sf$renewable_label, HTML
+)
+
+leaflet(energy_sf) |>
+  setView(-96, 37.8, 4) |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~ renewable_pal(renewable_percent),
+    weight = 1,
+    color = "white",
+    fillOpacity = 0.8,
+    label = renewable_labels,
+    popup = renewable_labels,
+    highlightOptions = highlightOptions(
+      weight = 3,
+      color = "black",
+      bringToFront = TRUE
+    )
+  ) |>
+  addLegend(
+    pal = renewable_pal,
+    values = c(0, 100),
+    title = "Renewable (%)",
+    opacity = 0.8,
+    position = "bottomright"
+  )
+```
+
+*Source: U.S. Energy Information Administration, 2025.*
+
+## 2. Dominant electricity sources
+
+The dominant electricity source is the individual energy source responsible for the largest amount of electricity generated within a state.
+
+```{r}
+source_colors <- c(
+  "Coal" = "#555555",
+  "Natural Gas" = "#E69F00",
+  "Nuclear" = "#CC79A7",
+  "Wind" = "#009E73",
+  "Hydropower" = "#0072B2"
+)
+```
+
+### Static map
+
+```{r}
+energy_polygon |>
+  ggplot(aes(x = long, y = lat, group = group)) +
+  geom_polygon(
+    aes(fill = dominant_source),
+    color = "white",
+    linewidth = 0.3
+  ) +
+  coord_map() +
+  theme_void() +
+  scale_fill_manual(values = source_colors) +
+  labs(
+    title = "Dominant Electricity Source by State",
+    subtitle = "Largest source of electricity generation in 2025",
+    fill = "Energy Source",
+    caption = "Source: U.S. Energy Information Administration (EIA)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+### Interpretation
+
+In many states, natural gas is the dominant electricity source of energy from looking at the map, especially in the southern and northeastern parts of the country.
+
+Many states such as Minnesota, Iowa, Kansas, and South Dakota use wind more than any other source to generate their electricity. Hydropower is the largest source in Washington, Oregon, Idaho, and Vermont, while states such as Wyoming, Kentucky, and West Virginia still generate more electricity from coal than any other source.
+
+### Interactive map
+
+Hover over or click on a state to explore its dominant electricity source and renewable electricity share.
+
+```{r}
+source_pal <- colorFactor(
+  palette = source_colors,
+  levels = names(source_colors)
+)
+
+energy_sf <- energy_sf |>
+  mutate(
+    source_label = str_c(
+      "<strong>", str_to_title(name), "</strong>",
+      "<br>Dominant source: ", dominant_source,
+      "<br>Renewable electricity: ",
+      round(renewable_percent, 1), "%"
+    )
+  )
+
+source_labels <- lapply(energy_sf$source_label, HTML)
+
+leaflet(energy_sf) |>
+  setView(-96, 37.8, 4) |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~ source_pal(dominant_source),
+    weight = 1,
+    color = "white",
+    fillOpacity = 0.8,
+    label = source_labels,
+    popup = source_labels,
+    highlightOptions = highlightOptions(
+      weight = 3,
+      color = "black",
+      bringToFront = TRUE
+    )
+  ) |>
+  addLegend(
+    pal = source_pal,
+    values = ~ dominant_source,
+    title = "Energy Source",
+    opacity = 0.8,
+    position = "bottomright"
+  )
+```
+
+*Source: U.S. Energy Information Administration, 2025.*
+
+## Conclusion
+
+From these two maps, we can see how significantly different the states are across the country in the way they generate electricity. Wind and hydropower, which are renewable sources of energy, play an important role in certain regions, although natural gas still remains the dominant source in many states. However, this does not necessarily mean that these states generate most of their electricity from nonrenewable sources. A good example to illustrate this is the state of California, where natural gas is the largest individual source, but around 55% of its electricity comes from renewable sources.
+
+It is also important to mention that this analysis looks at electricity generated in each state rather than electricity consumed by its residents.
+
+## Data sources
+
+- [U.S. Energy Information Administration — State Electricity Profiles](https://www.eia.gov/electricity/data/state/index.php)
+- [Electricity Generation Dataset](https://www.eia.gov/electricity/data/state/annual_generation_state.xlsx)
+- [US State Geographic Boundaries](https://rstudio.github.io/leaflet/json/us-states.geojson)
