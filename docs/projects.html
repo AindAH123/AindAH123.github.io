@@ -308,7 +308,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The project consists of several different components, each addressing a different part of the intercutting process. These range from analyzing individual video recordings to matching clips and providing an interface for reviewing the results.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/intercut_system_overview.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/intercut_system_overview.png" class="img-fluid figure-img"></p>
 <figcaption>Overview of the IntercutAssistant system.</figcaption>
 </figure>
 </div>
@@ -319,7 +319,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>One of my main priorities was to evaluate the models on games that were not used during training. For this, I used leave-one-game-out validation, where the model is trained on several games and tested on a different one.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/intercut_development_progression.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/intercut_development_progression.png" class="img-fluid figure-img"></p>
 <figcaption>Matching results across different stages of development.</figcaption>
 </figure>
 </div>
@@ -327,7 +327,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>On a larger six-game evaluation, the best visual pair model correctly matched 911 out of 1,026 plays, achieving an overall accuracy of 88.8%.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/intercut_heldout_accuracy_by_game.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/intercut_heldout_accuracy_by_game.png" class="img-fluid figure-img"></p>
 <figcaption>Matching accuracy on individual held-out games.</figcaption>
 </figure>
 </div>
@@ -339,7 +339,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>To test this, I deliberately removed clips and inserted additional non-play footage into a development dataset before evaluating the matching system again.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/intercut_stress_test.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/intercut_stress_test.png" class="img-fluid figure-img"></p>
 <figcaption>Performance under different levels of missing and additional footage.</figcaption>
 </figure>
 </div>
@@ -350,7 +350,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>I also developed a system that attempts to identify the moment a football play begins by analyzing changes in the video recordings.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/intercut_snap_detection_coverage.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/intercut_snap_detection_coverage.png" class="img-fluid figure-img"></p>
 <figcaption>Automatic snap detection coverage across different games.</figcaption>
 </figure>
 </div>
@@ -364,14 +364,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>I worked on detecting field markings and using homography to convert image coordinates into actual field coordinates measured in yards.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/field_model_hash_row_profiles.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/field_model_hash_row_profiles.png" class="img-fluid figure-img"></p>
 <figcaption>Analysis of field markings and field dimensions.</figcaption>
 </figure>
 </div>
 <p>One challenge I encountered was that football fields do not necessarily follow the same dimensional standards. I therefore investigated the field markings to determine which field model should be used.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/intercut_calibration_error.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/intercut_calibration_error.png" class="img-fluid figure-img"></p>
 <figcaption>Calibration errors measured against field landmarks not used during fitting.</figcaption>
 </figure>
 </div>
@@ -422,13 +422,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>I also worked on identifying and tracking the quarterback from both camera angles and projecting the resulting trajectories onto the same football field.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/cross_camera_qb_trajectories.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/cross_camera_qb_trajectories.png" class="img-fluid figure-img"></p>
 <figcaption>Quarterback trajectories projected onto a common field coordinate system.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="Images/intercut/cross_camera_qb_trajectories_sam2.png" class="img-fluid figure-img"></p>
+<p><img src="images/intercut/cross_camera_qb_trajectories_sam2.png" class="img-fluid figure-img"></p>
 <figcaption>Experimental quarterback tracking using image segmentation.</figcaption>
 </figure>
 </div>

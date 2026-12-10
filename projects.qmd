@@ -136,7 +136,7 @@ process. These range from analyzing individual video
 recordings to matching clips and providing an interface
 for reviewing the results.
 
-![Overview of the IntercutAssistant system.](Images/intercut/intercut_system_overview.png)
+![Overview of the IntercutAssistant system.](images/intercut/intercut_system_overview.png)
 
 ### Machine learning and cross-camera matching
 
@@ -150,7 +150,7 @@ games that were not used during training. For this, I used
 leave-one-game-out validation, where the model is trained
 on several games and tested on a different one.
 
-![Matching results across different stages of development.](Images/intercut/intercut_development_progression.png)
+![Matching results across different stages of development.](images/intercut/intercut_development_progression.png)
 
 The results improved significantly throughout development.
 On a four-game benchmark, the initial recording-order
@@ -161,7 +161,7 @@ On a larger six-game evaluation, the best visual pair
 model correctly matched 911 out of 1,026 plays,
 achieving an overall accuracy of 88.8%.
 
-![Matching accuracy on individual held-out games.](Images/intercut/intercut_heldout_accuracy_by_game.png)
+![Matching accuracy on individual held-out games.](images/intercut/intercut_heldout_accuracy_by_game.png)
 
 One interesting thing I noticed throughout development
 was that adding more training data or increasing the
@@ -179,7 +179,7 @@ To test this, I deliberately removed clips and inserted
 additional non-play footage into a development dataset
 before evaluating the matching system again.
 
-![Performance under different levels of missing and additional footage.](Images/intercut/intercut_stress_test.png)
+![Performance under different levels of missing and additional footage.](images/intercut/intercut_stress_test.png)
 
 The results showed that the system was considerably more
 resistant to additional footage than to missing clips.
@@ -193,7 +193,7 @@ I also developed a system that attempts to identify the
 moment a football play begins by analyzing changes in
 the video recordings.
 
-![Automatic snap detection coverage across different games.](Images/intercut/intercut_snap_detection_coverage.png)
+![Automatic snap detection coverage across different games.](images/intercut/intercut_snap_detection_coverage.png)
 
 The system identified snap candidates in more than 92%
 of recordings across five tested games.
@@ -217,14 +217,14 @@ I worked on detecting field markings and using homography
 to convert image coordinates into actual field coordinates
 measured in yards.
 
-![Analysis of field markings and field dimensions.](Images/intercut/field_model_hash_row_profiles.png)
+![Analysis of field markings and field dimensions.](images/intercut/field_model_hash_row_profiles.png)
 
 One challenge I encountered was that football fields do
 not necessarily follow the same dimensional standards.
 I therefore investigated the field markings to determine
 which field model should be used.
 
-![Calibration errors measured against field landmarks not used during fitting.](Images/intercut/intercut_calibration_error.png)
+![Calibration errors measured against field landmarks not used during fitting.](images/intercut/intercut_calibration_error.png)
 
 #### Calibration achievements
 
@@ -260,9 +260,9 @@ I also worked on identifying and tracking the quarterback
 from both camera angles and projecting the resulting
 trajectories onto the same football field.
 
-![Quarterback trajectories projected onto a common field coordinate system.](Images/intercut/cross_camera_qb_trajectories.png)
+![Quarterback trajectories projected onto a common field coordinate system.](images/intercut/cross_camera_qb_trajectories.png)
 
-![Experimental quarterback tracking using image segmentation.](Images/intercut/cross_camera_qb_trajectories_sam2.png)
+![Experimental quarterback tracking using image segmentation.](images/intercut/cross_camera_qb_trajectories_sam2.png)
 
 The main idea behind this was to make it possible to
 compare player movements regardless of the camera angle
