@@ -75,7 +75,13 @@ the results.
 
 ### Installation
 
-The package can currently be installed from GitHub:
+The package is available on CRAN:
+
+```r
+install.packages("aindpackin")
+```
+
+The package can also be installed from GitHub:
 
 ```r
 install.packages("remotes")
@@ -91,11 +97,8 @@ open_vault()
 
 ### Current status
 
-The core snippet manager has been implemented and is
-available on GitHub. The package has also been submitted
-to CRAN for publication. I am currently working on
-expanding the package's functionality and improving
-the quality and relevance of its code discovery results.
+The core snippet manager is available on [CRAN](https://cran.r-project.org/package=aindpackin) and GitHub. Version 0.2.0 was published on December 14, 2026. I am currently working on expanding the package's functionality and improving the quality and relevance of its code discovery results.
+
 
 
 

@@ -13,6 +13,16 @@ about:
 toc: false
 ---
 
+## Personal Projects
+
+### [aindpackin](projects.html#aindpackin-rstudio-productivity-package)
+
+An RStudio snippet manager for creating, organizing, searching, and reusing code. Available on [CRAN](https://cran.r-project.org/package=aindpackin).
+
+### [IntercutAssistant](projects.html#intercutassistant-football-video-automation)
+
+A football video automation project in development that uses computer vision and machine learning to match footage from different camera angles.
+
 ## About Me
 
 I am a Statistics and Data Science student at St. Olaf College with experience in statistical modeling, software development, and sports analytics.
@@ -27,11 +37,11 @@ B.A. in Statistics and Data Science
 
 ## Portfolio
 
-Explore my academic and independent projects:
+Explore my independent and academic projects:
 
+- [Independent Projects](projects.qmd)
 - [Text Analysis](text-analysis.qmd)
 - [Maps](maps.qmd)
-- [Independent Projects](projects.qmd)
 
 ## Technical Skills
 

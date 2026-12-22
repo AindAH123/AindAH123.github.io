@@ -8,12 +8,12 @@ website:
     left:
       - href: index.qmd
         text: Home
+      - href: projects.qmd
+        text: Projects
       - href: text-analysis.qmd
         text: Text Analysis
       - href: maps.qmd
         text: Maps
-      - href: projects.qmd
-        text: Projects
     right:
       - icon: github
         href: https://github.com/AindAH123
